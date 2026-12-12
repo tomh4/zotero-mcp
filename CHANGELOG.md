@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Unauthenticated `/health` endpoint on the HTTP transports.** `GET /health` (and `HEAD`) returns `200 {"status": "ok"}` without a bearer token, so load balancers, container health checks and deployment pipelines can probe a server that has `ZOTERO_MCP_AUTH_TOKEN` set. It reports only that the server is up; it does not contact Zotero and discloses nothing else. The MCP endpoint still requires the token.
+
 ### Fixed
 
 - **Zotero Agent on Windows finds node, zotero-cli and the agent when PATH has an empty entry** (#949, #950). 0.18.0 looked programs up through Gecko's `Subprocess.pathSearch`, which throws on an empty or relative PATH entry; the error was swallowed, so every lookup after the bad entry came back "not found" and node, zotero-cli and the agent all showed as missing at once. Lookups now skip entries that are not absolute (a drive or UNC path), strip quotes and use backslashes; the environment of the programs it starts is unchanged. If you hit this on 0.18.0 or 0.18.1, remove the empty entry from PATH and restart Zotero, or update. Thanks @akutaa for the report and @nithish-27 for the fix.

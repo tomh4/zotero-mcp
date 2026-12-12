@@ -279,3 +279,18 @@ else:
 
     # Create an MCP server (fastmcp 2.14+ no longer accepts `dependencies`)
     mcp = _ZoteroMCP("Zotero", version=__version__, lifespan=server_lifespan)
+
+    from starlette.requests import Request
+    from starlette.responses import JSONResponse
+
+    @mcp.custom_route("/health", methods=["GET", "HEAD"], include_in_schema=False)
+    async def health(request: Request) -> JSONResponse:
+        """Liveness probe for deployment pipelines and container orchestrators.
+
+        Served on the HTTP transports without authentication, like any FastMCP
+        custom route: a probe has no bearer token. It reports only that the
+        server process is up and answering, and touches neither Zotero nor the
+        semantic index, so it discloses nothing (not even the version) and
+        costs nothing per probe.
+        """
+        return JSONResponse({"status": "ok"})

@@ -221,7 +221,8 @@ libraries is two items, and collapsing them would hide where each copy lives.
 
 These settings apply to `serve --transport streamable-http` and `sse`; `stdio`
 is not affected. With `ZOTERO_MCP_AUTH_TOKEN` set, every HTTP request must carry
-`Authorization: Bearer <token>` or gets `401`. The token is a shared secret
+`Authorization: Bearer <token>` or gets `401`, except `GET /health` (see
+below). The token is a shared secret
 (compared in constant time, never logged) that gives the holder every enabled
 tool, writes included; it is separate from the Zotero API key.
 
@@ -238,6 +239,12 @@ process environment and `.env` win over the config file, and re-running
 `zotero-mcp setup` keeps it. There is deliberately no `--token` flag, which
 would show the secret in the process list. An empty or malformed value (spaces,
 `null`, a number) stops the server at startup rather than being used.
+
+**Health check.** The HTTP transports answer `GET /health` (and `HEAD /health`)
+with `200 {"status": "ok"}` without a token, for load balancers, container
+health checks and deployment pipelines. It only says the server process is up
+and serving HTTP; it does not contact Zotero or the semantic index, and returns
+nothing else.
 
 | Bind | No token | Token set |
 |---|---|---|
